@@ -1,20 +1,22 @@
 <%
   let headingTitle = '时间归档';
-  let eyebrowText = 'Archives';
+  let eyebrowText = 'ARCHIVES';
   if (is_category()) {
     headingTitle = page.category;
     eyebrowText = '课程分类';
   } else if (is_tag()) {
-    headingTitle = `# ${page.tag}`;
+    headingTitle = '# ' + page.tag;
     eyebrowText = '标签';
   }
 %>
-<div class="home-container">
-  <section class="hero">
-    <div class="hero-eyebrow"><%= eyebrowText %></div>
-    <h1 class="hero-title"><%= headingTitle %></h1>
-    <p class="hero-subtitle">共收录 <%= page.posts.length %> 份学习资料与笔记。</p>
-  </section>
+<section class="article-card">
+  <div class="feed-header-top">
+    <div>
+      <span class="eyebrow"><%= eyebrowText %></span>
+      <h1 class="feed-title"><%= headingTitle %></h1>
+      <p class="feed-subtitle">共收录 <%= page.posts.length %> 份学习资料与笔记。</p>
+    </div>
+  </div>
 
   <div class="archive-list">
     <% let lastYear = ''; %>
@@ -46,4 +48,4 @@
       <%- paginator({ prev_text: '← 上一页', next_text: '下一页 →' }) %>
     </nav>
   <% } %>
-</div>
+</section>

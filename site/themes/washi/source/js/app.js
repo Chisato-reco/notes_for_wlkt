@@ -12,30 +12,14 @@
     });
   }
 
-  // Mobile sidebar drawer
+  // Mobile nav drawer
   var menuBtn = document.getElementById('mobile-menu-btn');
-  var sidebar = document.getElementById('sidebar');
-  var backdrop = document.getElementById('sidebar-backdrop');
-  function closeSidebar() {
-    if (sidebar) sidebar.classList.remove('open');
-    if (backdrop) backdrop.classList.remove('open');
-  }
-  if (menuBtn && sidebar && backdrop) {
+  var navDrawer = document.getElementById('mobile-nav-drawer');
+  if (menuBtn && navDrawer) {
     menuBtn.addEventListener('click', function () {
-      sidebar.classList.toggle('open');
-      backdrop.classList.toggle('open');
+      navDrawer.classList.toggle('hidden');
     });
-    backdrop.addEventListener('click', closeSidebar);
   }
-
-  // Course accordion toggles
-  var courseToggles = document.querySelectorAll('[data-course-toggle]');
-  courseToggles.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var group = btn.closest('.course-group');
-      if (group) group.classList.toggle('collapsed');
-    });
-  });
 
   // Home page inline course & text filtering
   var filterPills = document.querySelectorAll('[data-filter-course]');
