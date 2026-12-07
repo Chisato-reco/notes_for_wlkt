@@ -21,6 +21,7 @@
     "hexo-generator-tag": "^2.0.0",
     "hexo-renderer-ejs": "^2.0.0",
     "hexo-renderer-markdown-it": "^7.0.0",
+    "hexo-server": "^3.0.0",
     "highlight.js": "^11.10.0",
     "katex": "^0.16.11",
     "markdown-it-texmath": "^1.0.0"
