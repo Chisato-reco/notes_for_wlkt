@@ -1,0 +1,92 @@
+# Hexo Configuration — notes_for_wlkt
+
+# Site
+title: notes_for_wlkt
+subtitle: 如你所见，只是一个普通人的学习笔记，希望能对你有一些帮助
+description: 一个普通人的学习笔记归档，涵盖课程 Markdown 笔记与 PDF 讲义。
+keywords:
+  - 学习笔记
+  - 模电
+author: Chisato-reco
+language: zh-CN
+timezone: Asia/Shanghai
+
+# URL
+url: https://chisato-reco.github.io/notes_for_wlkt
+root: /notes_for_wlkt/
+permalink: notes/:year/:month/:day/:title/
+permalink_defaults:
+pretty_urls:
+  trailing_index: true
+  trailing_html: true
+
+# Directory
+source_dir: source
+public_dir: public
+tag_dir: tags
+archive_dir: archives
+category_dir: categories
+code_dir: downloads/code
+i18n_dir: :lang
+skip_render:
+  - "files/**"
+
+# Writing
+new_post_name: :title.md
+default_layout: post
+titlecase: false
+external_link:
+  enable: true
+  field: site
+  exclude: ""
+filename_case: 0
+render_drafts: false
+post_asset_folder: false
+relative_link: false
+future: true
+syntax_highlighter: highlight.js
+highlight:
+  enable: true
+  line_number: false
+  auto_detect: false
+  tab_replace: ""
+  wrap: true
+  hljs: true
+
+# Category & Tag
+default_category: 随笔与杂记
+category_map:
+tag_map:
+
+# Date / Time format
+date_format: YYYY-MM-DD
+time_format: HH:mm:ss
+updated_option: mtime
+
+# Pagination
+per_page: 12
+pagination_dir: page
+
+# Theme
+theme: washi
+
+# Markdown-it + KaTeX
+markdown:
+  preset: default
+  render:
+    html: true
+    xhtmlOut: false
+    breaks: false
+    linkify: true
+    typographer: true
+  plugins:
+    - name: markdown-it-texmath
+      options:
+        engine: katex
+        delimiters: dollars
+        katexOptions:
+          throwOnError: false
+          strict: false
+
+# Custom site metadata used by theme
+repo_url: https://github.com/Chisato-reco/notes_for_wlkt

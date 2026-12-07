@@ -1,0 +1,49 @@
+<%
+  let headingTitle = '时间归档';
+  let eyebrowText = 'Archives';
+  if (is_category()) {
+    headingTitle = page.category;
+    eyebrowText = '课程分类';
+  } else if (is_tag()) {
+    headingTitle = `# ${page.tag}`;
+    eyebrowText = '标签';
+  }
+%>
+<div class="home-container">
+  <section class="hero">
+    <div class="hero-eyebrow"><%= eyebrowText %></div>
+    <h1 class="hero-title"><%= headingTitle %></h1>
+    <p class="hero-subtitle">共收录 <%= page.posts.length %> 份学习资料与笔记。</p>
+  </section>
+
+  <div class="archive-list">
+    <% let lastYear = ''; %>
+    <% page.posts.forEach(function (post) { %>
+      <% const year = date(post.date, 'YYYY'); %>
+      <% if (year !== lastYear) { lastYear = year; %>
+        <h2 class="archive-year"><%= year %></h2>
+      <% } %>
+      <%
+        const catObj = post.categories && post.categories.first();
+        const courseName = catObj ? catObj.name : config.default_category;
+        const isPdf = post.note_type === 'pdf';
+      %>
+      <a href="<%- url_for(post.path) %>" class="archive-row">
+        <div class="archive-row-left">
+          <span class="archive-date"><%= date(post.date, 'MM-DD') %></span>
+          <span class="archive-title"><%= post.title %></span>
+        </div>
+        <div class="note-badges">
+          <span class="badge-course"><%= courseName %></span>
+          <span class="badge-type <%= isPdf ? 'pdf' : '' %>"><%= isPdf ? 'PDF' : 'MD' %></span>
+        </div>
+      </a>
+    <% }); %>
+  </div>
+
+  <% if (page.total > 1) { %>
+    <nav class="pagination">
+      <%- paginator({ prev_text: '← 上一页', next_text: '下一页 →' }) %>
+    </nav>
+  <% } %>
+</div>

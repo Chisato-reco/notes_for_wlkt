@@ -1,0 +1,19 @@
+<div class="home-container">
+  <section class="hero">
+    <div class="hero-eyebrow">Courses</div>
+    <h1 class="hero-title">课程分类</h1>
+    <p class="hero-subtitle">共 <%= site.categories.length %> 门课程 · <%= site.posts.length %> 份笔记。</p>
+  </section>
+
+  <div class="note-list" style="margin-top: 24px;">
+    <% site.categories.sort('name').forEach(function (cat) { %>
+      <a href="<%- url_for(cat.path) %>" class="note-card">
+        <div class="note-card-top">
+          <span class="badge-course">课程目录</span>
+          <span class="note-date"><%= cat.length %> 份文档</span>
+        </div>
+        <h2 class="note-card-title"><%= cat.name %></h2>
+      </a>
+    <% }); %>
+  </div>
+</div>

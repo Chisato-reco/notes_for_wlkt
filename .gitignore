@@ -1,8 +1,11 @@
-# Dependencies & build outputs
+# Dependencies & Hexo build outputs
 site/node_modules/
-site/dist/
-site/public/content/
-site/src/generated/
+site/public/
+site/db.json
+site/source/_posts/synced/
+site/source/files/
+site/source/about/
+site/source/categories/
 *.tsbuildinfo
 
 # OS & editor files

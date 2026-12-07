@@ -1,0 +1,24 @@
+<div class="reader-layout">
+  <article class="reader-main">
+    <div class="breadcrumb">
+      <a href="<%- url_for('/') %>">首页</a>
+      <span>/</span>
+      <span><%= page.title %></span>
+    </div>
+
+    <header class="article-header">
+      <span class="badge-course">README.md</span>
+      <h1 class="article-title"><%= page.title %></h1>
+      <div class="article-meta">
+        <span>作者：<%= config.author %></span>
+        <a href="<%= config.repo_url %>" target="_blank" rel="noopener noreferrer">
+          GitHub 原仓库 ↗
+        </a>
+      </div>
+    </header>
+
+    <div class="markdown-body">
+      <%- page.content %>
+    </div>
+  </article>
+</div>

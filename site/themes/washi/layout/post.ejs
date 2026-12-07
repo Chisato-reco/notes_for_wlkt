@@ -1,0 +1,95 @@
+<%
+  const catObj = page.categories && page.categories.first();
+  const courseName = catObj ? catObj.name : config.default_category;
+  const isPdf = page.note_type === 'pdf';
+  const tocHtml = !isPdf ? toc(page.content, { list_number: false, max_depth: 3 }) : '';
+%>
+<div class="reader-layout">
+  <article class="reader-main <%= isPdf ? 'pdf-wide' : '' %>">
+    <div class="breadcrumb">
+      <a href="<%- url_for('/') %>">首页</a>
+      <span>/</span>
+      <% if (catObj) { %>
+        <a href="<%- url_for(catObj.path) %>"><%= courseName %></a>
+        <span>/</span>
+      <% } %>
+      <span><%= page.title %></span>
+    </div>
+
+    <header class="article-header">
+      <div class="note-badges">
+        <span class="badge-course"><%= courseName %></span>
+        <span class="badge-type <%= isPdf ? 'pdf' : '' %>">
+          <%= isPdf ? 'PDF' : 'MARKDOWN' %>
+        </span>
+      </div>
+      <h1 class="article-title"><%= page.title %></h1>
+      <div class="article-meta">
+        <span>更新于 <%= date(page.date, 'YYYY-MM-DD') %></span>
+        <% if (page.file_size) { %>
+          <span>大小 <%= page.file_size %></span>
+        <% } %>
+        <% if (page.reading_minutes) { %>
+          <span>约 <%= page.reading_minutes %> 分钟阅读</span>
+        <% } %>
+        <% if (page.github_url) { %>
+          <a href="<%= page.github_url %>" target="_blank" rel="noopener noreferrer">
+            查看 GitHub 原文件 ↗
+          </a>
+        <% } %>
+      </div>
+    </header>
+
+    <% if (isPdf && page.pdf_path) { %>
+      <% const pdfUrl = url_for(page.pdf_path); %>
+      <div id="pdf-frame-wrap" class="pdf-frame-wrap">
+        <div class="pdf-toolbar">
+          <span class="pdf-toolbar-info">PDF 文档 · <%= page.file_size || '' %></span>
+          <div class="pdf-toolbar-actions">
+            <a class="btn-pill" href="<%- pdfUrl %>" target="_blank" rel="noopener noreferrer">
+              新标签页打开 ↗
+            </a>
+            <a class="btn-pill primary" href="<%- pdfUrl %>" download="<%= page.title %>.pdf">
+              下载 PDF
+            </a>
+            <button type="button" id="pdf-fullscreen-btn" class="btn-pill">
+              全屏
+            </button>
+          </div>
+        </div>
+        <iframe class="pdf-frame" src="<%- pdfUrl %>#view=FitH" title="<%= page.title %>"></iframe>
+      </div>
+      <p class="pdf-fallback-note">
+        若浏览器未自动渲染内嵌 PDF，可点击上方「新标签页打开」或「下载 PDF」查看。
+      </p>
+    <% } else { %>
+      <div class="markdown-body">
+        <%- page.content %>
+      </div>
+    <% } %>
+
+    <% if (page.prev || page.next) { %>
+      <nav class="pager-nav">
+        <% if (page.prev) { %>
+          <a class="pager-card" href="<%- url_for(page.prev.path) %>">
+            <div class="pager-label">← 上一篇</div>
+            <div class="pager-title"><%= page.prev.title %></div>
+          </a>
+        <% } %>
+        <% if (page.next) { %>
+          <a class="pager-card next" href="<%- url_for(page.next.path) %>">
+            <div class="pager-label">下一篇 →</div>
+            <div class="pager-title"><%= page.next.title %></div>
+          </a>
+        <% } %>
+      </nav>
+    <% } %>
+  </article>
+
+  <% if (tocHtml && tocHtml.trim().length > 0) { %>
+    <aside class="toc-aside">
+      <div class="toc-title">本篇大纲</div>
+      <%- tocHtml %>
+    </aside>
+  <% } %>
+</div>

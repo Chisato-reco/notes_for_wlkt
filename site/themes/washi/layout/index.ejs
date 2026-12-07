@@ -1,0 +1,97 @@
+<%
+  const allPosts = site.posts.sort('-date');
+  const latestPost = allPosts.first();
+  const latestDate = latestPost ? date(latestPost.date, 'YYYY-MM-DD') : date(Date.now(), 'YYYY-MM-DD');
+%>
+<div class="home-container">
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <span>Study Notes · Hexo</span>
+      <span>·</span>
+      <span><%= config.author %></span>
+    </div>
+    <h1 class="hero-title"><%= config.title %></h1>
+    <p class="hero-subtitle"><%= config.subtitle %></p>
+    <div class="hero-meta">
+      <span><%= site.categories.length %> 门课程</span>
+      <span class="hero-meta-dot"></span>
+      <span><%= site.posts.length %> 份文档</span>
+      <span class="hero-meta-dot"></span>
+      <span>最近更新 <%= latestDate %></span>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <div class="pill-group">
+      <button type="button" class="filter-pill active" data-filter-course="ALL">全部</button>
+      <% site.categories.sort('name').forEach(function (cat) { %>
+        <button type="button" class="filter-pill" data-filter-course="<%= cat.name %>">
+          <%= cat.name %> (<%= cat.length %>)
+        </button>
+      <% }); %>
+    </div>
+
+    <div class="inline-search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="inline-filter-input" type="text" placeholder="筛选当前列表..." />
+    </div>
+  </div>
+
+  <section class="note-list" id="home-note-list">
+    <% if (page.posts.length === 0) { %>
+      <div class="empty-state">暂无笔记，往仓库放入 .md 或 .pdf 文件即可自动生成。</div>
+    <% } else { %>
+      <% page.posts.forEach(function (post) { %>
+        <%
+          const catObj = post.categories && post.categories.first();
+          const courseName = catObj ? catObj.name : config.default_category;
+          const isPdf = post.note_type === 'pdf';
+          const summaryText = post.summary || strip_html(post.excerpt || post.content).slice(0, 130);
+        %>
+        <a
+          href="<%- url_for(post.path) %>"
+          class="note-card"
+          data-course="<%= courseName %>"
+          data-search="<%= (post.title + ' ' + courseName + ' ' + summaryText).toLowerCase() %>"
+        >
+          <div class="note-card-top">
+            <div class="note-badges">
+              <span class="badge-course"><%= courseName %></span>
+              <span class="badge-type <%= isPdf ? 'pdf' : '' %>">
+                <%= isPdf ? 'PDF' : 'MARKDOWN' %>
+              </span>
+            </div>
+            <span class="note-date"><%= date(post.date, 'YYYY-MM-DD') %></span>
+          </div>
+
+          <h2 class="note-card-title"><%= post.title %></h2>
+          <% if (summaryText) { %>
+            <p class="note-card-summary"><%= summaryText %></p>
+          <% } %>
+
+          <div class="note-card-footer">
+            <span><%= post.rel_path || post.source %></span>
+            <span>
+              <% if (isPdf) { %>
+                <%= post.file_size || 'PDF' %>
+              <% } else { %>
+                约 <%= post.reading_minutes || 1 %> 分钟阅读
+              <% } %>
+            </span>
+          </div>
+        </a>
+      <% }); %>
+    <% } %>
+  </section>
+
+  <% if (page.total > 1) { %>
+    <nav class="pagination">
+      <%- paginator({ prev_text: '← 上一页', next_text: '下一页 →' }) %>
+    </nav>
+  <% } %>
+
+  <div class="repo-tip">
+    <strong>Hexo 自动收录说明：</strong>只需在仓库根目录新建课程文件夹（如 <code>数电/</code>、<code>信号与系统/</code>）并上传
+    <code>.md</code>（支持 LaTeX 公式与 Obsidian 图片语法）或 <code>.pdf</code>，推送后由 Hexo 自动构建发布。
+  </div>
+</div>
