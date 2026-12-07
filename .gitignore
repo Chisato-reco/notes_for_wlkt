@@ -1,0 +1,10 @@
+# Dependencies & build outputs
+site/node_modules/
+site/dist/
+site/public/content/
+site/src/generated/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
