@@ -3,6 +3,7 @@ site/node_modules/
 site/dist/
 site/public/content/
 site/src/generated/
+*.tsbuildinfo
 
 # OS & editor files
 .DS_Store
