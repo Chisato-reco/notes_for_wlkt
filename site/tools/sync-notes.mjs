@@ -124,21 +124,6 @@ function parseFrontmatter(raw) {
   return { meta, body: raw.slice(match[0].length) };
 }
 
-function extractFirstHeading(markdown) {
-  const lines = markdown.split(/\r?\n/);
-  let inFence = false;
-  for (const line of lines) {
-    if (/^```/.test(line.trim())) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence) continue;
-    const m = line.match(/^#\s+(.+?)\s*#*\s*$/);
-    if (m) return m[1].replace(/[`*_~]/g, '').trim();
-  }
-  return null;
-}
-
 function extractSummary(markdown) {
   const lines = markdown.split(/\r?\n/);
   let inFence = false;
@@ -157,7 +142,7 @@ function extractSummary(markdown) {
     const cleaned = trimmed
       .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/\$([^$]+)\$/g, '$1')
+      .replace(/\$([^$]+)\$/g, '')
       .replace(/[`*_>#~]/g, '')
       .trim();
     if (cleaned.length > 8) {
@@ -239,7 +224,7 @@ function transformText(markdown, noteRelPosix, assetLookup, rootPrefix) {
     const altText =
       alias && !/^\d+$/.test(alias.trim()) ? alias.trim() : path.posix.basename(target);
     if (alias && /^\d+$/.test(alias.trim())) {
-      return `<img src="${resolved}" alt="${altText}" width="${alias.trim()}" style="max-width:100%;height:auto" loading="lazy" />`;
+      return `<span><img src="${resolved}" alt="${altText}" width="${alias.trim()}" style="max-width:100%;height:auto" loading="lazy" /></span>`;
     }
     return `![${altText}](${resolved})`;
   });
@@ -264,7 +249,9 @@ function transformText(markdown, noteRelPosix, assetLookup, rootPrefix) {
     return alias ? alias.trim() : targetRaw.trim();
   });
 
-  return processed;
+  // texmath treats a dollar immediately after a digit as currency.
+  processed = processed.replace(/(\d)(?=\$\\[a-zA-Z]+[^$\n]*\$)/g, '$1 ');
+  return processed.replace(/(?<!=)==([^=\n](?:.*?[^=\n])?)==(?!=)/g, '<mark>$1</mark>');
 }
 
 function main() {
@@ -274,6 +261,11 @@ function main() {
   fs.rmSync(FILES_DIR, { recursive: true, force: true });
   fs.mkdirSync(SYNCED_POSTS_DIR, { recursive: true });
   fs.mkdirSync(FILES_DIR, { recursive: true });
+
+  const dist = path.join(SITE_DIR, 'node_modules/katex/dist');
+  const mathDir = path.join(FILES_DIR, 'katex');
+  fs.cpSync(path.join(dist, 'fonts'), path.join(mathDir, 'fonts'), { recursive: true });
+  fs.copyFileSync(path.join(dist, 'katex.min.css'), path.join(mathDir, 'katex.min.css'));
 
   const { notes, assets } = walkRepo(REPO_ROOT);
 
@@ -350,12 +342,9 @@ function main() {
       const { meta, body } = parseFrontmatter(raw);
       const processedBody = transformMarkdown(body, note.relPosix, assetLookup, rootPrefix);
 
-      const title =
-        meta.title ||
-        extractFirstHeading(processedBody) ||
-        path.posix.basename(note.relPosix, note.ext);
+      const title = path.parse(note.name).name;
       const summary =
-        meta.summary || extractSummary(processedBody) || `${course}课程学习笔记`;
+        meta.summary || extractSummary(body) || `${course}课程学习笔记`;
       const tags = Array.isArray(meta.tags)
         ? meta.tags
         : typeof meta.tags === 'string' && meta.tags
