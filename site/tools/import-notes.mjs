@@ -6,13 +6,13 @@ import {execFileSync} from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../../', import.meta.url)));
 const git = (...args) => execFileSync('git', args, {encoding:'utf8'});
 const staged = process.argv.includes('--staged');
-const vault = '../笔记';
+const vault = '../大二/大二上资料/模电/笔记';
 const folder = '模电/笔记与PDF';
 const pics = '插入图片';
 const files = new Map();
 const names = staged
   ? git('diff','--cached','--name-only','--diff-filter=ACMR','-z','--','模电').split('\0').filter(n=>/\.md$/i.test(n))
-  : process.argv.slice(2).map(n=>folder+'/'+path.basename(n));
+  : process.argv.slice(2).map(n=>fs.existsSync('模电/'+path.basename(n)) ? '模电/'+path.basename(n) : folder+'/'+path.basename(n));
 if (!names.length) process.exit(0);
 const index = new Map();
 function scan(dir) {
