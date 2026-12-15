@@ -30,6 +30,9 @@
       <% if (page.reading_minutes) { %>
         <span>约 <%= page.reading_minutes %> 分钟阅读</span>
       <% } %>
+      <% if (!isPdf) { %>
+        <a class="btn-pill primary" href="<%- url_for(page.path.replace(/index\.html$/, '') + 'note.pdf') %>" download="<%= page.title %>.pdf">下载双栏 PDF</a>
+      <% } %>
       <% if (page.github_url) { %>
         <a href="<%= page.github_url %>" target="_blank" rel="noopener noreferrer">
           查看 GitHub 原文件 ↗

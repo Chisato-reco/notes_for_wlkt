@@ -1330,3 +1330,13 @@ button {
     text-align: left;
   }
 }
+
+.markdown-body .note-images {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap: 1.5%;
+  margin: 1rem auto;
+}
+.markdown-body .note-images > * { min-width:0; flex:0 1 auto }
+.markdown-body .note-images img { margin:0; object-fit:contain }

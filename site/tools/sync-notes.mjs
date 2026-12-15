@@ -212,6 +212,11 @@ function transformMarkdown(markdown, ...args) {
 function transformText(markdown, noteRelPosix, assetLookup, rootPrefix) {
   const noteDir = path.posix.dirname(noteRelPosix);
 
+  // Group adjacent embeds before converting them, without crossing source lines.
+  const image = /!\[\[[^\]\n]+\]\]|!\[[^\]\n]*\]\((?:<[^>\n]+>|[^)\n]+)\)/;
+  const row = new RegExp('(?:' + image.source + ')(?:[ \\t]*(?:' + image.source + '))+', 'g');
+  markdown = markdown.replace(row, group => '<span class="note-images">' + group + '</span>');
+
   // Obsidian image embed: ![[path/to/img.png|300]]
   let processed = markdown.replace(/!\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, targetRaw, alias) => {
     const target = targetRaw.trim();

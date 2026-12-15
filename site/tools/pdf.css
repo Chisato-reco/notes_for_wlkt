@@ -1,0 +1,21 @@
+@page { size:A4; margin:24mm 12mm 14mm; @bottom-center { content:counter(page); font:8pt Arial; color:#777 } }
+body { width:186mm; margin:0; font:9pt/1.45 "Noto Sans CJK SC","Microsoft YaHei",sans-serif; color:#171717; overflow-wrap:anywhere }
+@page {
+  @top-left { content: TITLE; font: bold 10pt "Noto Sans CJK SC","Microsoft YaHei",sans-serif; border-bottom:.5pt solid #888; margin-bottom:3mm; padding-top:4mm }
+  @top-right { content: COURSE; font: 8pt "Noto Sans CJK SC","Microsoft YaHei",sans-serif; border-bottom:.5pt solid #888; margin-bottom:3mm; padding-top:4mm }
+}
+main { column-count:2; column-gap:8mm; column-rule:.5pt solid #aaa }
+h1,h2,h3,h4,h5 { break-after:avoid; margin:6pt 0 3pt; font-size:10pt }
+h1 { background:#eee; border-left:2pt solid #444; padding:4pt; font-size:12pt }
+h2 { font-size:11pt }
+p,ul,ol,blockquote { margin:3pt 0 }
+ul,ol { padding-left:14pt }
+img { display:block; max-width:100%; max-height:95mm; object-fit:contain; margin:4pt auto; break-inside:avoid }
+.note-images { display:flex; align-items:center; gap:2%; justify-content:center; break-inside:avoid }
+.note-images > * { min-width:0 }
+section,eqn,.katex-display { display:block; break-inside:avoid; margin:3pt 0 }
+eq { display:inline-block; vertical-align:middle }
+.katex { font-size:1.05em }
+pre { white-space:pre-wrap }
+table { border-collapse:collapse; font-size:8pt }
+td,th { border:1px solid #aaa; padding:2pt }
