@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node site/tools/import-notes.mjs --staged

@@ -211,13 +211,20 @@ function resolveAssetUrl(target, noteDir, assetLookup, rootPrefix) {
   }
   const baseName = path.posix.basename(cleanTarget);
   const byBase = assetLookup.byBase.get(baseName);
-  if (byBase && byBase.length > 0) {
+  const coursePath = noteDir.split('/')[0] + '/' + cleanTarget;
+  if (assetLookup.byRel.has(coursePath)) return encodeRelFileUrl(rootPrefix, coursePath);
+  if (byBase && byBase.length === 1) {
     return encodeRelFileUrl(rootPrefix, byBase[0]);
   }
   return null;
 }
 
-function transformMarkdown(markdown, noteRelPosix, assetLookup, rootPrefix) {
+function transformMarkdown(markdown, ...args) {
+  return markdown.split(/(^[ \t]*\x60{3}[^]*?^[ \t]*\x60{3}.*$|\x60[^\x60\n]*\x60)/gm)
+    .map((part,i) => i % 2 ? part : transformText(part, ...args)).join('');
+}
+
+function transformText(markdown, noteRelPosix, assetLookup, rootPrefix) {
   const noteDir = path.posix.dirname(noteRelPosix);
 
   // Obsidian image embed: ![[path/to/img.png|300]]
@@ -232,17 +239,19 @@ function transformMarkdown(markdown, noteRelPosix, assetLookup, rootPrefix) {
     const altText =
       alias && !/^\d+$/.test(alias.trim()) ? alias.trim() : path.posix.basename(target);
     if (alias && /^\d+$/.test(alias.trim())) {
-      return `<img src="${resolved}" alt="${altText}" style="max-width: ${alias.trim()}px;" loading="lazy" />`;
+      return `<img src="${resolved}" alt="${altText}" width="${alias.trim()}" style="max-width:100%;height:auto" loading="lazy" />`;
     }
     return `![${altText}](${resolved})`;
   });
 
   // Relative markdown images: ![alt](relative/path.png)
   processed = processed.replace(
-    /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g,
+    /!\[([^\]]*)\]\((<[^>\n]+>|[^)\n]+?)(?:\s+"([^"]*)")?\)/g,
     (full, alt, href, title) => {
       if (/^(https?:|data:|\/)/i.test(href)) return full;
-      const decodedHref = decodeURIComponent(href);
+      href = href.replace(/^<|>$/g, '');
+      let decodedHref;
+      try { decodedHref = decodeURIComponent(href); } catch { decodedHref = href; }
       const resolved = resolveAssetUrl(decodedHref, noteDir, assetLookup, rootPrefix);
       if (!resolved) return full;
       const titlePart = title ? ` "${title}"` : '';
