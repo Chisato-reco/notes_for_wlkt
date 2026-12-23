@@ -71,3 +71,7 @@ $$r_{\mathrm{i}} = \frac{U_{\mathrm{i}}}{I_{\mathrm{i}}} = R_{\mathrm{G}} + R_{\
 ### 输出电阻
 $$R_{\mathrm{o}} = R_{\mathrm{S}} \parallel \frac{1}{g_{\mathrm{m}}}$$
 和BJT的区别（为什么不是只有$R_S$）：因为MOS是VCCS，在输入置零后，在输出端加一个外加电压$U_o$，就会出现$U_{gs}= -U_o$，于是微变等效电路里的VCCS就有电流了，所以会出现$\frac{1}{g_m}$项。
+
+# 补充 共源级高频放大模型
+
+![[Pasted image 20261219120133.png]]
