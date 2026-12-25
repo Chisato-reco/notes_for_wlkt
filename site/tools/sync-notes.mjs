@@ -125,33 +125,22 @@ function parseFrontmatter(raw) {
 }
 
 function extractSummary(markdown) {
-  const lines = markdown.split(/\r?\n/);
-  let inFence = false;
-  const collected = [];
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (/^```/.test(trimmed)) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence || !trimmed) continue;
-    if (/^#{1,6}\s/.test(trimmed)) continue;
-    if (/^[-*_]{3,}$/.test(trimmed)) continue;
-    if (/^!\[/.test(trimmed) || /^!\[\[/.test(trimmed)) continue;
-    if (/^\$\$/.test(trimmed)) continue;
-    const cleaned = trimmed
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/\$([^$]+)\$/g, '')
-      .replace(/[`*_>#~]/g, '')
-      .trim();
-    if (cleaned.length > 8) {
-      collected.push(cleaned);
-      if (collected.join(' ').length >= 120) break;
-    }
-  }
-  const text = collected.join(' ');
-  return text.length > 130 ? `${text.slice(0, 128)}…` : text;
+  // Keep complete section names instead of cutting sentences around equations.
+  const text = markdown
+    .replace(/^[ \t]*(\x60{3,}|~{3,})[^\n]*\n[^]*?^[ \t]*\1[ \t]*\r?$/gm, '')
+    .replace(/^[ \t]*\$\$[^]*?\$\$/gm, '')
+    .replace(/^>.*$/gm, '');
+  const clean = line => line.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*\x60~]|==/g, '').trim();
+  const headings = [...text.matchAll(/^(#{1,2})[ \t]+(.+)$/gm)]
+    .filter(m => !m[2].includes('$'));
+  const top = headings.filter(m => m[1] === '#');
+  const outline = (top.length > 1 ? top : headings).map(m => clean(m[2]));
+  const prose = text.split(/\r?\n/)
+    .filter(line => /^[\p{L}]/u.test(line) && !/[$\\|<>]/.test(line))
+    .map(clean);
+  const summary = outline.length ? outline.join(' · ') : prose.join(' ');
+  return summary.length > 130 ? summary.slice(0, 128) + '…' : summary;
 }
 
 function yamlStr(str) {
