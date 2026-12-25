@@ -250,6 +250,10 @@ function transformText(markdown, noteRelPosix, assetLookup, rootPrefix) {
 
 function main() {
   const rootPrefix = readSiteRootPrefix();
+  const lines = fs.readFileSync(path.join(SITE_DIR, 'home-order.txt'), 'utf8')
+    .split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+  // Hexo's index generator applies sticky priority before pagination.
+  const priority = new Map(lines.map((name, i) => [name, lines.length - i]));
 
   fs.rmSync(SYNCED_POSTS_DIR, { recursive: true, force: true });
   fs.rmSync(FILES_DIR, { recursive: true, force: true });
@@ -315,6 +319,7 @@ function main() {
         `note_type: pdf`,
         `pdf_path: ${yamlStr(pdfFileUrl)}`,
         `file_size: ${yamlStr(sizeFormatted)}`,
+        `sticky: ${priority.get(note.relPosix) || 0}`,
         `rel_path: ${yamlStr(note.relPosix)}`,
         `github_url: ${yamlStr(githubUrl)}`,
         `summary: ${yamlStr(summary)}`,
@@ -359,6 +364,7 @@ function main() {
         `note_type: markdown`,
         `file_size: ${yamlStr(sizeFormatted)}`,
         `reading_minutes: ${readingMinutes}`,
+        `sticky: ${priority.get(note.relPosix) || 0}`,
         `rel_path: ${yamlStr(note.relPosix)}`,
         `github_url: ${yamlStr(githubUrl)}`,
         `summary: ${yamlStr(summary)}`,
